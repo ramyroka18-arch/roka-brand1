@@ -1,0 +1,207 @@
+rules_version = '2';
+
+// ============================================================================
+// ROKA BRAND — Firestore Security Rules
+// ============================================================================
+// Protects every collection with least-privilege access. Admin/manager
+// access is determined by a document in the `admin` collection keyed by
+// the user's UID. Customer data is scoped to the authenticated owner.
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------------
+    // Helper functions
+    // ---------------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid));
+    }
+
+    function isAdminOrManager() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.role in ['admin', 'manager'];
+    }
+
+    // ---------------------------------------------------------------------------
+    // users — each user owns and can read/write their own profile
+    // ---------------------------------------------------------------------------
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdminOrManager();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isAdminOrManager();
+      allow delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------------------
+    // admin — only admins can manage admin records
+    // ---------------------------------------------------------------------------
+
+    match /admin/{uid} {
+      allow read: if isOwner(uid) || isAdminOrManager();
+      allow write: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------------------
+    // products — public read, admin write
+    // ---------------------------------------------------------------------------
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // categories — public read, admin write
+    // ---------------------------------------------------------------------------
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // orders — users can read their own; create for themselves; admin can manage
+    // ---------------------------------------------------------------------------
+
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdminOrManager());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdminOrManager();
+      allow delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------------------
+    // cart — each user owns their cart subcollection
+    // ---------------------------------------------------------------------------
+
+    match /cart/{userId}/items/{lineId} {
+      allow read, write: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /cart/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ---------------------------------------------------------------------------
+    // wishlist — each user owns their wishlist subcollection
+    // ---------------------------------------------------------------------------
+
+    match /wishlist/{userId}/items/{productId} {
+      allow read, write: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /wishlist/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ---------------------------------------------------------------------------
+    // reviews — public read; signed-in users can create their own; admin can delete
+    // ---------------------------------------------------------------------------
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdminOrManager());
+      allow delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // coupons — public read (for validation); admin write
+    // ---------------------------------------------------------------------------
+
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // offers — public read; admin write
+    // ---------------------------------------------------------------------------
+
+    match /offers/{offerId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // flash_sales — public read; admin write
+    // ---------------------------------------------------------------------------
+
+    match /flash_sales/{saleId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // banners — public read; admin write
+    // ---------------------------------------------------------------------------
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // notifications — users read their own; system creates; users mark read
+    // ---------------------------------------------------------------------------
+
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // settings — public read; admin write
+    // ---------------------------------------------------------------------------
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // analytics — signed-in users can create events; admin can read
+    // ---------------------------------------------------------------------------
+
+    match /analytics/{eventId} {
+      allow create: if isSignedIn();
+      allow read: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // support_messages — users create their own; read their own; admin manages
+    // ---------------------------------------------------------------------------
+
+    match /support_messages/{messageId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdminOrManager());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdminOrManager();
+    }
+
+    // ---------------------------------------------------------------------------
+    // faq — public read; admin write
+    // ---------------------------------------------------------------------------
+
+    match /faq/{faqId} {
+      allow read: if true;
+      allow create, update, delete: if isAdminOrManager();
+    }
+  }
+}

@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// ============================================================================
+// ROKA BRAND — Firebase Storage Security Rules
+// ============================================================================
+// Controls access to user-uploaded files (profile images, review images)
+// and product/admin assets. Product images are public-read; user content
+// is scoped to the authenticated owner.
+// ============================================================================
+
+service firebase.storage {
+  match /buckets/{bucket}/objects {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && firestore.exists(/databases/(default)/documents/admin/$(request.auth.uid));
+    }
+
+    // Profile images — user can read/write their own
+    match /profile_images/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isOwner(uid);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // Review images — signed-in users can upload; public read
+    match /review_images/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isOwner(uid);
+      allow delete: if isAdmin();
+    }
+
+    // Product images — public read; admin write
+    match /products/{productId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Category images — public read; admin write
+    match /categories/{categoryId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Banners — public read; admin write
+    match /banners/{bannerId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
