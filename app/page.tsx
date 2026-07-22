@@ -23,10 +23,10 @@ import {
 import { Button } from '@/components/ui/button';
 
 const valueProps = [
-  { icon: Truck, title: 'Free Shipping', desc: 'On orders over EGP 1,500' },
-  { icon: ShieldCheck, title: 'Authentic Only', desc: '100% original products' },
-  { icon: RefreshCw, title: 'Easy Returns', desc: '14-day return policy' },
-  { icon: Headphones, title: '24/7 Support', desc: 'Always here for you' },
+  { icon: Truck, title: 'شحن سريع' },
+  { icon: RefreshCw, title: 'استبدال واسترجاع' },
+  { icon: ShieldCheck, title: 'دفع آمن' },
+  { icon: Headphones, title: 'دعم فني 24/7' },
 ];
 
 export default function HomePage() {
@@ -45,21 +45,19 @@ export default function HomePage() {
       {/* Hero Slider */}
       <HeroSlider />
 
-      {/* Value props */}
-      <section className="border-y border-border/60 bg-card/30">
+      {/* Value props — slim info strip */}
+      <section className="border-b border-border/60 bg-card/20">
         <div className="mx-auto max-w-[1600px] px-4 lg:px-8">
-          <div className="grid grid-cols-2 gap-px lg:grid-cols-4">
-            {valueProps.map((v) => {
+          <div className="grid grid-cols-2 lg:grid-cols-4">
+            {valueProps.map((v, i) => {
               const Icon = v.icon;
               return (
-                <div key={v.title} className="flex items-center gap-3 px-4 py-5 lg:px-6">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">{v.title}</p>
-                    <p className="text-xs text-muted-foreground">{v.desc}</p>
-                  </div>
+                <div
+                  key={v.title}
+                  className={`flex items-center gap-2 px-3 py-2.5 lg:px-4 ${i > 0 ? 'lg:border-l border-border/40' : ''} ${i % 2 !== 0 ? 'border-l border-border/40 lg:border-l' : ''}`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="text-xs font-medium text-muted-foreground" dir="rtl">{v.title}</span>
                 </div>
               );
             })}
