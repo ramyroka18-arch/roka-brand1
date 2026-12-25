@@ -107,6 +107,9 @@ export const metadata: Metadata = {
       'en': '/',
     },
   },
+  verification: {
+    google: 'agd4SjP1hMoji17BBWN-FDWWWOQLNgvihky2i6Gv5y4',
+  },
 };
 
 export const viewport = {
