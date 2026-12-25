@@ -10,8 +10,10 @@ const playfair = Playfair_Display({
   display: 'swap',
 });
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://roka-brand1.vercel.app').replace(/\/$/, '');
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://roka-brand.com'),
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'ROKA BRAND — Egypt\'s Premium Fashion & Beauty Destination',
     template: '%s · ROKA BRAND',
@@ -135,16 +137,15 @@ export default function RootLayout({
               '@context': 'https://schema.org',
               '@type': 'Organization',
               name: 'ROKA BRAND',
-              url: 'https://roka-brand.com',
-              logo: 'https://roka-brand.com/roka-logo.png',
+              url: siteUrl,
+              logo: `${siteUrl}/roka-logo.png`,
               description: "Egypt's premium shopping platform for women's fashion, beauty, skincare, perfumes, and luxury accessories.",
               address: {
                 '@type': 'PostalAddress',
                 addressCountry: 'EG',
               },
               sameAs: [
-                'https://www.facebook.com/rokabrand',
-                'https://www.instagram.com/rokabrand',
+                'https://www.facebook.com/profile.php?id=61588715636950',
               ],
             }),
           }}
