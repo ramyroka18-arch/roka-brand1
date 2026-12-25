@@ -3,6 +3,9 @@ import { Product } from '@/lib/types';
 const img = (id: number, w = 800) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
 
+const imgSlug = (id: number, slug: string, w = 800) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}/${slug}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+
 export const products: Product[] = [
   {
     id: 'p1',
@@ -15,7 +18,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.9,
     reviewCount: 218,
-    images: [img(2703202), img(2065200), img(1755428)],
+    images: [
+      imgSlug(33366460, 'free-photo-of-elegant-woman-in-red-velvet-dress-smiling'),
+      imgSlug(36707016, 'free-photo-of-elegant-woman-in-red-evening-dress'),
+      imgSlug(39296295, 'free-photo-of-elegant-women-descending-stairs-in-stylish-dresses'),
+    ],
     colors: ['#4a1d6e', '#0d0d0d', '#7d1d3f'],
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     description:
@@ -48,7 +55,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.8,
     reviewCount: 156,
-    images: [img(8951574), img(7679720), img(6311392)],
+    images: [
+      img(9880858),
+      imgSlug(31049717, 'free-photo-of-elegant-woman-in-white-abaya-outdoors'),
+      img(9881075),
+    ],
     colors: ['#0d0d0d', '#1a1a2e', '#4a1d6e'],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     description:
@@ -80,7 +91,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.7,
     reviewCount: 432,
-    images: [img(3754144), img(7679720), img(8951574)],
+    images: [
+      imgSlug(29118560, 'free-photo-of-elegant-young-muslim-woman-in-traditional-attire'),
+      imgSlug(35324620, 'free-photo-of-elegant-modest-fashion-portrait-outdoors'),
+      img(9880858),
+    ],
     colors: ['#4a1d6e', '#7d1d3f', '#0d0d0d', '#c9a96e', '#f5e6d3'],
     sizes: ['One Size'],
     description:
@@ -171,7 +186,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.8,
     reviewCount: 612,
-    images: [img(2536965), img(2697787), img(2253833)],
+    images: [
+      imgSlug(34321279, 'free-photo-of-variety-of-colorful-lipsticks-in-close-up-view'),
+      img(8990713),
+      img(2536965),
+    ],
     colors: ['#7d1d3f', '#4a1d6e', '#c9a96e', '#a04545'],
     sizes: ['Set of 6'],
     description:
@@ -267,7 +286,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.7,
     reviewCount: 76,
-    images: [img(9978722), img(190819), img(364826)],
+    images: [
+      img(380782),
+      imgSlug(39440048, 'free-photo-of-luxury-golden-watch-with-personalized-engraving'),
+      img(1198507),
+    ],
     colors: ['#c9a96e', '#0d0d0d', '#9a9a9a'],
     sizes: ['Standard'],
     description:
@@ -327,7 +350,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.7,
     reviewCount: 121,
-    images: [img(6311392), img(6311623), img(6724457)],
+    images: [
+      imgSlug(17825483, 'free-photo-of-a-brunette-woman-posing-in-a-lace-bralette'),
+      img(6976075),
+      img(7507083),
+    ],
     colors: ['#7d1d3f', '#0d0d0d', '#4a1d6e'],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -387,7 +414,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.5,
     reviewCount: 87,
-    images: [img(2065200), img(2703202), img(1755428)],
+    images: [
+      img(1755428),
+      img(2065200),
+      imgSlug(36707016, 'free-photo-of-elegant-woman-in-red-evening-dress'),
+    ],
     colors: ['#7d1d3f', '#4a1d6e', '#f5e6d3'],
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     description:
@@ -412,7 +443,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.8,
     reviewCount: 143,
-    images: [img(7679720), img(8951574), img(3754144)],
+    images: [
+      imgSlug(31049717, 'free-photo-of-elegant-woman-in-white-abaya-outdoors'),
+      img(9880858),
+      imgSlug(29118560, 'free-photo-of-elegant-young-muslim-woman-in-traditional-attire'),
+    ],
     colors: ['#0d0d0d', '#1a1a2e', '#4a1d6e'],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     description:
@@ -436,7 +471,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.7,
     reviewCount: 96,
-    images: [img(6311392), img(7679720), img(8951574)],
+    images: [
+      img(9881075),
+      img(9880858),
+      imgSlug(35324620, 'free-photo-of-elegant-modest-fashion-portrait-outdoors'),
+    ],
     colors: ['#0d0d0d', '#1a1a2e'],
     sizes: ['One Size'],
     description:
@@ -460,7 +499,7 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.4,
     reviewCount: 112,
-    images: [img(1755428), img(2065200), img(2703202)],
+    images: [img(2065200), img(1755428), img(1488463)],
     colors: ['#f5e6d3', '#0d0d0d', '#4a1d6e', '#7d1d3f'],
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     description:
@@ -485,7 +524,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.6,
     reviewCount: 78,
-    images: [img(6311623), img(6311392), img(6724457)],
+    images: [
+      img(6976075),
+      imgSlug(20377876, 'free-photo-of-woman-standing-in-black-pajama'),
+      img(7507083),
+    ],
     colors: ['#7d1d3f', '#4a1d6e', '#0d0d0d', '#c9a96e'],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -559,7 +602,11 @@ export const products: Product[] = [
     currency: 'EGP',
     rating: 4.7,
     reviewCount: 189,
-    images: [img(3997389), img(2536965), img(2697787)],
+    images: [
+      imgSlug(22481931, 'free-photo-of-stack-of-makeup-brushes'),
+      imgSlug(37575398, 'free-photo-of-colorful-makeup-brushes-with-pastel-bokeh-background'),
+      img(2536965),
+    ],
     colors: ['12 Piece'],
     sizes: ['12 Piece', '8 Piece'],
     description:

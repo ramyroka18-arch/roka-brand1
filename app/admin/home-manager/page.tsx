@@ -32,10 +32,10 @@ interface HomeSection {
 }
 
 const initialSlides: HeroSlide[] = [
-  { id: 'h1', title: 'Summer Collection 2024', subtitle: 'Discover the latest in luxury fashion', image: 'https://images.pexels.com/photos/2703202/pexels-photo-2703202.jpeg?auto=compress&cs=tinysrgb&w=1200', link: '/products', active: true },
+  { id: 'h1', title: 'Summer Collection 2024', subtitle: 'Discover the latest in luxury fashion', image: 'https://images.pexels.com/photos/33366460/pexels-photo-33366460/free-photo-of-elegant-woman-in-red-velvet-dress-smiling.jpeg?auto=compress&cs=tinysrgb&w=1200', link: '/products', active: true },
   { id: 'h2', title: 'Original Perfumes', subtitle: '100% authentic fragrances', image: 'https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=1200', link: '/categories/perfumes', active: true },
   { id: 'h3', title: 'Beauty Essentials', subtitle: 'Skincare, makeup & more', image: 'https://images.pexels.com/photos/2536965/pexels-photo-2536965.jpeg?auto=compress&cs=tinysrgb&w=1200', link: '/categories/makeup', active: true },
-  { id: 'h4', title: 'Modest Fashion', subtitle: 'Elegant abayas & hijabs', image: 'https://images.pexels.com/photos/8951574/pexels-photo-8951574.jpeg?auto=compress&cs=tinysrgb&w=1200', link: '/categories/abayas', active: false },
+  { id: 'h4', title: 'Modest Fashion', subtitle: 'Elegant abayas & hijabs', image: 'https://images.pexels.com/photos/9880858/pexels-photo-9880858.jpeg?auto=compress&cs=tinysrgb&w=1200', link: '/categories/abayas', active: false },
 ];
 
 const initialSections: HomeSection[] = [

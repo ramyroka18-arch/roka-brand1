@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X, TrendingUp, Clock, Mic } from 'lucide-react';
 import { useSearchHistory } from '@/lib/hooks/use-search-history';
+import { useI18n } from '@/lib/context/i18n-context';
 import { searchProducts } from '@/lib/supabase/product-service';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -53,6 +54,8 @@ function isTypoMatch(query: string, text: string): boolean {
 
 export function SmartSearch({ onClose }: { onClose?: () => void }) {
   const router = useRouter();
+  const { lang } = useI18n();
+  const isAr = lang === 'ar';
   const { history, addSearch, removeSearch, clearHistory } = useSearchHistory();
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -130,7 +133,7 @@ export function SmartSearch({ onClose }: { onClose?: () => void }) {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setIsOpen(true); }}
             onFocus={() => setIsOpen(true)}
-            placeholder="Search dresses, perfumes, makeup… / ابحث عن فساتين، عطور…"
+            placeholder={isAr ? 'ابحث عن فساتين، عبايات، عطور، ميكب...' : 'Search dresses, abayas, perfumes, makeup...'}
             className="pl-10 pr-10 rounded-full"
           />
           <button

@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const slides = [
   {
-    image: 'https://images.pexels.com/photos/2703202/pexels-photo-2703202.jpeg?auto=compress&cs=tinysrgb&w=900',
+    image: 'https://images.pexels.com/photos/33366460/pexels-photo-33366460/free-photo-of-elegant-woman-in-red-velvet-dress-smiling.jpeg?auto=compress&cs=tinysrgb&w=900',
     title: 'Curated Luxury',
     desc: 'Discover premium fashion, beauty, and accessories — handpicked for the modern woman.',
   },
@@ -19,7 +19,7 @@ const slides = [
     desc: 'Every product is 100% original. Shop original perfumes, makeup, and skincare with confidence.',
   },
   {
-    image: 'https://images.pexels.com/photos/8951574/pexels-photo-8951574.jpeg?auto=compress&cs=tinysrgb&w=900',
+    image: 'https://images.pexels.com/photos/9880858/pexels-photo-9880858.jpeg?auto=compress&cs=tinysrgb&w=900',
     title: 'Everything in One Place',
     desc: 'From abayas and hijabs to watches and gifts — find everything you need at ROKA BRAND.',
   },
