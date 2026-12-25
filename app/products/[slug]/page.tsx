@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { notFound, useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight, ChevronLeft, Heart, Minus, Plus, ShoppingBag, Star, Truck, ShieldCheck, RefreshCw, Zap, ZoomIn, X, Play } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
@@ -28,6 +28,7 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isNotFound, setIsNotFound] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
@@ -45,10 +46,15 @@ export default function ProductDetailPage() {
     let cancelled = false;
     (async () => {
       setLoading(true);
+      setIsNotFound(false);
       try {
         const p = await fetchProductBySlug(params.slug);
         if (cancelled) return;
-        if (!p) { notFound(); return; }
+        if (!p) {
+          setProduct(null);
+          setIsNotFound(true);
+          return;
+        }
         setProduct(p);
         setSelectedColor(p.colors[0] || '');
         setSelectedSize(p.sizes[0] || '');
@@ -56,7 +62,10 @@ export default function ProductDetailPage() {
         const rel = await fetchRelatedProducts(p, 4);
         if (!cancelled) setRelated(rel);
       } catch {
-        if (!cancelled) notFound();
+        if (!cancelled) {
+          setProduct(null);
+          setIsNotFound(true);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -103,7 +112,37 @@ export default function ProductDetailPage() {
     );
   }
 
-  if (!product) return null;
+  if (isNotFound || !product) {
+    return (
+      <PageShell>
+        <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <ShoppingBag className="h-10 w-10" />
+          </div>
+          <h1 className="mt-6 font-display text-3xl font-bold">
+            {isAr ? 'المنتج غير موجود' : 'Product Not Found'}
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {isAr
+              ? 'عذراً، لم نتمكن من العثور على المنتج الذي تبحثين عنه. ربما تم نقله أو نفذت كميته.'
+              : "Sorry, we couldn't find the product you're looking for. It may have been moved or is no longer available."}
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="rounded-full px-8">
+              <Link href="/products">
+                {isAr ? 'تصفح جميع المنتجات' : 'Browse All Products'}
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="rounded-full px-8">
+              <Link href="/">
+                {isAr ? 'العودة للرئيسية' : 'Back to Home'}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
 
   const wished = has(product.id);
   const discount = discountPercent(product.price, product.oldPrice);
@@ -138,7 +177,7 @@ export default function ProductDetailPage() {
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               {discount > 0 && (
-                <span className="absolute left-4 top-4 rounded-full bg-destructive px-3 py-1.5 text-xs font-bold text-white">
+                <span dir="ltr" className="absolute left-4 top-4 rounded-full bg-destructive px-3 py-1.5 text-xs font-bold text-white">
                   -{discount}%
                 </span>
               )}

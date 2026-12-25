@@ -7,7 +7,7 @@ export const categories: Category[] = [
     slug: 'dresses',
     icon: '👗',
     image:
-      'https://images.pexels.com/photos/2703202/pexels-photo-2703202.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/33366460/pexels-photo-33366460/free-photo-of-elegant-woman-in-red-velvet-dress-smiling.jpeg?auto=compress&cs=tinysrgb&w=800',
     description: 'Elegant dresses for every occasion',
     featured: true,
   },
@@ -27,7 +27,7 @@ export const categories: Category[] = [
     slug: 'abayas',
     icon: '🧕',
     image:
-      'https://images.pexels.com/photos/8951574/pexels-photo-8951574.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/9880858/pexels-photo-9880858.jpeg?auto=compress&cs=tinysrgb&w=800',
     description: 'Luxury abayas & modest wear',
     featured: true,
   },
@@ -37,7 +37,7 @@ export const categories: Category[] = [
     slug: 'hijabs',
     icon: '🧣',
     image:
-      'https://images.pexels.com/photos/3754144/pexels-photo-3754144.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/29118560/pexels-photo-29118560/free-photo-of-elegant-young-muslim-woman-in-traditional-attire.jpeg?auto=compress&cs=tinysrgb&w=800',
     description: 'Premium hijabs & scarves',
     featured: true,
   },
@@ -76,7 +76,7 @@ export const categories: Category[] = [
     slug: 'watches',
     icon: '⌚',
     image:
-      'https://images.pexels.com/photos/9978722/pexels-photo-9978722.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/380782/pexels-photo-380782.jpeg?auto=compress&cs=tinysrgb&w=800',
     description: 'Luxury timepieces',
   },
   {
@@ -115,7 +115,7 @@ export const categories: Category[] = [
     slug: 'lingerie',
     icon: '🩱',
     image:
-      'https://images.pexels.com/photos/6311392/pexels-photo-6311392.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/17825483/pexels-photo-17825483/free-photo-of-a-brunette-woman-posing-in-a-lace-bralette.jpeg?auto=compress&cs=tinysrgb&w=800',
     description: 'Intimate luxury',
   },
   {
@@ -133,7 +133,7 @@ export const categories: Category[] = [
     slug: 'beauty-tools',
     icon: '🪞',
     image:
-      'https://images.pexels.com/photos/3997389/pexels-photo-3997389.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/22481931/pexels-photo-22481931/free-photo-of-stack-of-makeup-brushes.jpeg?auto=compress&cs=tinysrgb&w=800',
     description: 'Beauty tools & devices',
   },
   {
@@ -151,7 +151,7 @@ export const categories: Category[] = [
     slug: 'home-wear',
     icon: '🏠',
     image:
-      'https://images.pexels.com/photos/6311623/pexels-photo-6311623.jpeg?auto=compress&cs=tinysrgb&w=800',
+      'https://images.pexels.com/photos/6976075/pexels-photo-6976075.jpeg?auto=compress&cs=tinysrgb&w=800',
     description: 'Comfortable home wear',
   },
 ];

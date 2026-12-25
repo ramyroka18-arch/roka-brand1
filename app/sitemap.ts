@@ -3,7 +3,7 @@ import { products } from '@/lib/data/products';
 import { categories } from '@/lib/data/categories';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://roka-brand.com';
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://roka-brand1.vercel.app').replace(/\/$/, '');
   const lastModified = new Date();
 
   // Static pages

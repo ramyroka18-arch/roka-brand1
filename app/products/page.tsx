@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
 import { ProductCard } from '@/components/product/product-card';
@@ -31,6 +31,7 @@ const allSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size', 'Standard', '35'
 const ratingOptions = [4, 3, 2];
 
 export default function ProductsPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialFilter = searchParams.get('filter');
   const searchQuery = searchParams.get('q');
@@ -120,7 +121,15 @@ export default function ProductsPage() {
     selectedSizes.length > 0 ||
     minRating > 0 ||
     minPrice > 0 ||
-    maxPrice < 3000;
+    maxPrice < 3000 ||
+    Boolean(searchQuery);
+
+  const clearSearch = () => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete('q');
+    const qs = nextParams.toString();
+    router.push(qs ? `/products?${qs}` : '/products');
+  };
 
   const clearAll = () => {
     setSelectedCats([]);
@@ -132,6 +141,9 @@ export default function ProductsPage() {
     setSelectedColors([]);
     setSelectedSizes([]);
     setMinRating(0);
+    if (searchQuery || initialFilter) {
+      router.push('/products');
+    }
   };
 
   const FilterPanel = () => (
@@ -235,6 +247,7 @@ export default function ProductsPage() {
             <button
               key={r}
               onClick={() => setMinRating(minRating === r ? 0 : r)}
+              aria-label={`${r} stars & up`}
               className={cn('flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors', minRating === r ? 'bg-primary/10 text-primary' : 'hover:bg-muted')}
             >
               <span className="flex">
@@ -272,7 +285,9 @@ export default function ProductsPage() {
         <div className="flex items-end justify-between">
           <div>
             <h1 className="font-display text-3xl font-bold lg:text-4xl">Shop All</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{loading ? 'Loading...' : `${filtered.length} products`}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {loading ? 'Loading...' : `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}`}
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <Select value={sort} onValueChange={(v) => setSort(v as ProductSortOption)}>
@@ -304,6 +319,11 @@ export default function ProductsPage() {
         {/* Active filter chips */}
         {hasActiveFilters && (
           <div className="mt-4 flex flex-wrap gap-2">
+            {searchQuery && (
+              <button onClick={clearSearch} className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                Search: &quot;{searchQuery}&quot; <X className="h-3 w-3" />
+              </button>
+            )}
             {selectedCats.map((slug) => {
               const cat = categories.find((c) => c.slug === slug);
               return cat ? (

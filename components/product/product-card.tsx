@@ -42,7 +42,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         {/* Badges */}
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {discount > 0 && (
-            <span className="rounded-full bg-destructive px-2.5 py-1 text-[10px] font-bold text-white">
+            <span dir="ltr" className="rounded-full bg-destructive px-2.5 py-1 text-[10px] font-bold text-white">
               -{discount}%
             </span>
           )}
@@ -66,6 +66,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         <button
           onClick={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             toggle(product.id);
           }}
           aria-label="Toggle wishlist"
@@ -85,6 +86,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             className="flex-1 rounded-full glass-strong text-xs"
             onClick={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               router.push(`/products/${product.slug}`);
             }}
           >
@@ -124,6 +126,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               className="h-9 w-9 rounded-full"
               onClick={(e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 addItem(product);
               }}
               aria-label="Add to cart"

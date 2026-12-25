@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase/client';
+import { products as localProducts } from '@/lib/data/products';
 import type { Product, ProductVariant } from '@/lib/types';
 
 // ---- DB row type (matches Supabase schema) ----
@@ -123,6 +124,17 @@ export type ProductFilters = {
 
 // ---- Query helpers ----
 
+function isSupabaseConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+}
+
+function sanitizeOrTerm(term: string): string {
+  return term.replace(/[,()]/g, ' ').trim();
+}
+
 function applyFilters(query: any, filters: ProductFilters) {
   let q = query.eq('status', 'active');
 
@@ -152,6 +164,14 @@ function applyFilters(query: any, filters: ProductFilters) {
   if (filters.isNewArrival) q = q.eq('is_new_arrival', true);
   if (filters.isTrending) q = q.eq('is_trending', true);
   if (filters.isFlashSale) q = q.eq('is_flash_sale', true);
+  if (filters.search?.trim()) {
+    const term = sanitizeOrTerm(filters.search);
+    if (term) {
+      q = q.or(
+        `title_en.ilike.%${term}%,title_ar.ilike.%${term}%,brand.ilike.%${term}%,category.ilike.%${term}%,description_en.ilike.%${term}%,description_ar.ilike.%${term}%`,
+      );
+    }
+  }
 
   return q;
 }
@@ -180,6 +200,119 @@ function applySort(query: any, sort: ProductSortOption) {
   }
 }
 
+// ---- Local fallback helpers ----
+
+function matchesSearchTerm(p: Product, rawTerm: string): boolean {
+  const term = rawTerm.toLowerCase().trim();
+  if (!term) return true;
+  return (
+    p.name.toLowerCase().includes(term) ||
+    (p.nameAr ? p.nameAr.toLowerCase().includes(term) : false) ||
+    p.brand.toLowerCase().includes(term) ||
+    p.category.toLowerCase().includes(term) ||
+    p.description.toLowerCase().includes(term) ||
+    (p.descriptionAr ? p.descriptionAr.toLowerCase().includes(term) : false) ||
+    p.tags.some((t) => t.toLowerCase().includes(term))
+  );
+}
+
+function filterAndSortLocalProducts(
+  filters: ProductFilters = {},
+  sort: ProductSortOption = 'featured',
+): Product[] {
+  let list = localProducts.filter((p) => !p.isHidden && !p.isArchived);
+
+  if (filters.categories?.length) {
+    list = list.filter((p) => filters.categories!.includes(p.category));
+  }
+  if (filters.brands?.length) {
+    list = list.filter((p) => filters.brands!.includes(p.brand));
+  }
+  if (filters.minPrice != null) {
+    list = list.filter((p) => p.price >= filters.minPrice!);
+  }
+  if (filters.maxPrice != null) {
+    list = list.filter((p) => p.price <= filters.maxPrice!);
+  }
+  if (filters.colors?.length) {
+    list = list.filter((p) => p.colors.some((c) => filters.colors!.includes(c)));
+  }
+  if (filters.sizes?.length) {
+    list = list.filter((p) => p.sizes.some((s) => filters.sizes!.includes(s)));
+  }
+  if (filters.onlyOffers) {
+    list = list.filter(
+      (p) => p.isOnOffer || (p.discount ?? 0) > 0 || (p.oldPrice != null && p.oldPrice > p.price),
+    );
+  }
+  if (filters.onlyInStock) {
+    list = list.filter((p) => p.inStock && p.stockCount > 0);
+  }
+  if (filters.minRating) {
+    list = list.filter((p) => p.rating >= filters.minRating!);
+  }
+  if (filters.isFeatured) {
+    list = list.filter((p) => Boolean(p.isFeatured));
+  }
+  if (filters.isBestSeller) {
+    list = list.filter((p) => Boolean(p.isBestSeller));
+  }
+  if (filters.isNewArrival) {
+    list = list.filter((p) => Boolean(p.isNewArrival));
+  }
+  if (filters.isTrending) {
+    list = list.filter((p) => Boolean(p.isTrending));
+  }
+  if (filters.isFlashSale) {
+    list = list.filter((p) => Boolean(p.isFlashSale) || (Boolean(p.isOnOffer) && (p.discount ?? 0) >= 25));
+  }
+  if (filters.search?.trim()) {
+    list = list.filter((p) => matchesSearchTerm(p, filters.search!));
+  }
+
+  const sorted = [...list];
+  switch (sort) {
+    case 'newest':
+      sorted.sort((a, b) => Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival)));
+      break;
+    case 'price-asc':
+      sorted.sort((a, b) => a.price - b.price);
+      break;
+    case 'price-desc':
+      sorted.sort((a, b) => b.price - a.price);
+      break;
+    case 'rating':
+      sorted.sort((a, b) => b.rating - a.rating);
+      break;
+    case 'popular':
+      sorted.sort((a, b) => b.reviewCount - a.reviewCount);
+      break;
+    case 'bestselling':
+      sorted.sort(
+        (a, b) =>
+          Number(Boolean(b.isBestSeller)) - Number(Boolean(a.isBestSeller)) ||
+          b.reviewCount - a.reviewCount,
+      );
+      break;
+    case 'discount':
+      sorted.sort((a, b) => (b.discount ?? 0) - (a.discount ?? 0));
+      break;
+    case 'alphabetical':
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+    case 'featured':
+    default:
+      sorted.sort(
+        (a, b) =>
+          Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)) ||
+          b.reviewCount - a.reviewCount,
+      );
+      break;
+  }
+
+  return sorted;
+}
+
 // ---- Public API ----
 
 export async function fetchProducts(
@@ -188,108 +321,208 @@ export async function fetchProducts(
   page = 1,
   pageSize = 24,
 ): Promise<{ products: Product[]; total: number }> {
-  let query = supabase.from('products').select('*', { count: 'exact' });
-  query = applyFilters(query, filters);
-  query = applySort(query, sort);
-  query = query.range((page - 1) * pageSize, page * pageSize - 1);
+  if (isSupabaseConfigured()) {
+    try {
+      let query = supabase.from('products').select('*', { count: 'exact' });
+      query = applyFilters(query, filters);
+      query = applySort(query, sort);
+      query = query.range((page - 1) * pageSize, page * pageSize - 1);
 
-  const { data, error, count } = await query;
-  if (error) throw error;
+      const { data, error, count } = await query;
+      if (!error && data && data.length > 0) {
+        return {
+          products: (data as ProductRow[]).map(rowToProduct),
+          total: count ?? data.length,
+        };
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  const all = filterAndSortLocalProducts(filters, sort);
+  const start = (page - 1) * pageSize;
   return {
-    products: (data as ProductRow[]).map(rowToProduct),
-    total: count ?? 0,
+    products: all.slice(start, start + pageSize),
+    total: all.length,
   };
 }
 
 export async function fetchProductBySlug(slug: string): Promise<Product | null> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('slug', slug)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) return null;
-  return rowToProduct(data as ProductRow);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('slug', slug)
+        .maybeSingle();
+      if (!error && data) {
+        return rowToProduct(data as ProductRow);
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  return localProducts.find((p) => p.slug === slug) ?? null;
 }
 
 export async function fetchRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('category', product.category)
-    .neq('id', product.id)
-    .eq('status', 'active')
-    .limit(limit);
-  if (error) throw error;
-  return (data as ProductRow[]).map(rowToProduct);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('category', product.category)
+        .neq('id', product.id)
+        .eq('status', 'active')
+        .limit(limit);
+      if (!error && data && data.length > 0) {
+        return (data as ProductRow[]).map(rowToProduct);
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  const sameCategory = localProducts.filter(
+    (p) => p.category === product.category && p.id !== product.id && p.slug !== product.slug,
+  );
+  if (sameCategory.length >= limit) {
+    return sameCategory.slice(0, limit);
+  }
+  const byTags = localProducts.filter(
+    (p) =>
+      p.id !== product.id &&
+      p.slug !== product.slug &&
+      !sameCategory.includes(p) &&
+      p.tags.some((t) => product.tags.includes(t)),
+  );
+  return [...sameCategory, ...byTags].slice(0, limit);
 }
 
 export async function fetchFeaturedProducts(limit = 8): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('is_featured', true)
-    .eq('status', 'active')
-    .limit(limit);
-  if (error) throw error;
-  return (data as ProductRow[]).map(rowToProduct);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_featured', true)
+        .eq('status', 'active')
+        .limit(limit);
+      if (!error && data && data.length > 0) {
+        return (data as ProductRow[]).map(rowToProduct);
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  return localProducts.filter((p) => p.isFeatured).slice(0, limit);
 }
 
 export async function fetchBestSellers(limit = 8): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('is_best_seller', true)
-    .eq('status', 'active')
-    .limit(limit);
-  if (error) throw error;
-  return (data as ProductRow[]).map(rowToProduct);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_best_seller', true)
+        .eq('status', 'active')
+        .limit(limit);
+      if (!error && data && data.length > 0) {
+        return (data as ProductRow[]).map(rowToProduct);
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  return localProducts.filter((p) => p.isBestSeller).slice(0, limit);
 }
 
 export async function fetchNewArrivals(limit = 8): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('is_new_arrival', true)
-    .eq('status', 'active')
-    .order('created_at', { ascending: false })
-    .limit(limit);
-  if (error) throw error;
-  return (data as ProductRow[]).map(rowToProduct);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_new_arrival', true)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      if (!error && data && data.length > 0) {
+        return (data as ProductRow[]).map(rowToProduct);
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  return localProducts.filter((p) => p.isNewArrival).slice(0, limit);
 }
 
 export async function fetchTrendingProducts(limit = 8): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('is_trending', true)
-    .eq('status', 'active')
-    .limit(limit);
-  if (error) throw error;
-  return (data as ProductRow[]).map(rowToProduct);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_trending', true)
+        .eq('status', 'active')
+        .limit(limit);
+      if (!error && data && data.length > 0) {
+        return (data as ProductRow[]).map(rowToProduct);
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  return localProducts.filter((p) => p.isTrending).slice(0, limit);
 }
 
 export async function fetchFlashSaleProducts(limit = 8): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('is_flash_sale', true)
-    .eq('status', 'active')
-    .limit(limit);
-  if (error) throw error;
-  return (data as ProductRow[]).map(rowToProduct);
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('is_flash_sale', true)
+        .eq('status', 'active')
+        .limit(limit);
+      if (!error && data && data.length > 0) {
+        return (data as ProductRow[]).map(rowToProduct);
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  return localProducts
+    .filter((p) => p.isFlashSale || (p.isOnOffer && (p.discount ?? 0) >= 25))
+    .slice(0, limit);
 }
 
 export async function fetchAllBrands(): Promise<string[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select('brand')
-    .eq('status', 'active')
-    .order('brand');
-  if (error) throw error;
-  const brands = new Set<string>();
-  (data as { brand: string }[]).forEach((r) => brands.add(r.brand));
-  return Array.from(brands).sort();
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('brand')
+        .eq('status', 'active')
+        .order('brand');
+      if (!error && data && data.length > 0) {
+        const brands = new Set<string>();
+        (data as { brand: string }[]).forEach((r) => brands.add(r.brand));
+        return Array.from(brands).sort();
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
+  }
+
+  return Array.from(new Set(localProducts.map((p) => p.brand))).sort();
 }
 
 // ---- Search ----
@@ -297,36 +530,51 @@ export async function fetchAllBrands(): Promise<string[]> {
 /**
  * Search products by query string. Uses Postgres full-text search
  * across Arabic and English titles, descriptions, brand, and tags.
- * Falls back to ilike for partial matching and typo tolerance.
+ * Falls back to ilike and then to local catalog data when Supabase
+ * is unreachable or returns no rows.
  */
 export async function searchProducts(query: string, limit = 10): Promise<Product[]> {
   const term = query.trim();
   if (!term) return [];
 
-  // Try full-text search first
-  const { data: ftsData, error: ftsError } = await supabase
-    .from('products')
-    .select('*')
-    .eq('status', 'active')
-    .textSearch('title_en', term, { type: 'websearch' })
-    .limit(limit);
+  if (isSupabaseConfigured()) {
+    try {
+      // Try full-text search first
+      const { data: ftsData, error: ftsError } = await supabase
+        .from('products')
+        .select('*')
+        .eq('status', 'active')
+        .textSearch('title_en', term, { type: 'websearch' })
+        .limit(limit);
 
-  if (!ftsError && ftsData && ftsData.length > 0) {
-    return (ftsData as ProductRow[]).map(rowToProduct);
+      if (!ftsError && ftsData && ftsData.length > 0) {
+        return (ftsData as ProductRow[]).map(rowToProduct);
+      }
+
+      // Fallback: ilike partial match on title_en, title_ar, brand, tags
+      const safeTerm = sanitizeOrTerm(term);
+      if (safeTerm) {
+        const { data, error } = await supabase
+          .from('products')
+          .select('*')
+          .eq('status', 'active')
+          .or(
+            `title_en.ilike.%${safeTerm}%,title_ar.ilike.%${safeTerm}%,brand.ilike.%${safeTerm}%,description_en.ilike.%${safeTerm}%,description_ar.ilike.%${safeTerm}%`,
+          )
+          .limit(limit);
+
+        if (!error && data && data.length > 0) {
+          return (data as ProductRow[]).map(rowToProduct);
+        }
+      }
+    } catch {
+      // Fall through to local catalog fallback
+    }
   }
 
-  // Fallback: ilike partial match on title_en, title_ar, brand, tags
-  const { data, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('status', 'active')
-    .or(
-      `title_en.ilike.%${term}%,title_ar.ilike.%${term}%,brand.ilike.%${term}%,description_en.ilike.%${term}%,description_ar.ilike.%${term}%`,
-    )
-    .limit(limit);
-
-  if (error) throw error;
-  return (data as ProductRow[]).map(rowToProduct);
+  return localProducts
+    .filter((p) => !p.isHidden && !p.isArchived && matchesSearchTerm(p, term))
+    .slice(0, limit);
 }
 
 /**

@@ -62,7 +62,7 @@ export function FlashSaleCountdown({ products, hours = 12 }: { products: Product
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium text-muted-foreground">Ends in:</span>
-            <div className="flex items-center gap-2">
+            <div dir="ltr" className="flex items-center gap-2">
               <TimeBox value={timeLeft.hours} label="Hrs" />
               <span className={cn('font-display text-2xl font-bold text-destructive')}>:</span>
               <TimeBox value={timeLeft.minutes} label="Min" />

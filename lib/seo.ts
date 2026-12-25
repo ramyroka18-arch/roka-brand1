@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://roka-brand1.vercel.app').replace(/\/$/, '');
+
 /**
  * Generate SEO metadata for product pages.
  */
@@ -93,7 +95,7 @@ export function generateProductSchema(product: {
       price: product.price,
       priceCurrency: 'EGP',
       availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `https://roka-brand.com/products/${product.slug}`,
+      url: `${siteUrl}/products/${product.slug}`,
       seller: {
         '@type': 'Organization',
         name: 'ROKA BRAND',
@@ -122,7 +124,7 @@ export function generateBreadcrumbSchema(items: { name: string; url: string }[])
       '@type': 'ListItem',
       position: i + 1,
       name: item.name,
-      item: `https://roka-brand.com${item.url}`,
+      item: `${siteUrl}${item.url}`,
     })),
   };
 }

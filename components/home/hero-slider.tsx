@@ -18,7 +18,7 @@ type Slide = {
 
 const slides: Slide[] = [
   {
-    image: 'https://images.pexels.com/photos/2703202/pexels-photo-2703202.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    image: 'https://images.pexels.com/photos/33366460/pexels-photo-33366460/free-photo-of-elegant-woman-in-red-velvet-dress-smiling.jpeg?auto=compress&cs=tinysrgb&w=1600',
     badge: 'Egypt\'s Premium Fashion & Beauty',
     title: 'Where every woman finds her',
     highlight: 'signature',
@@ -34,7 +34,7 @@ const slides: Slide[] = [
     cta: { label: 'Shop Perfumes', href: '/categories/perfumes' },
   },
   {
-    image: 'https://images.pexels.com/photos/8951574/pexels-photo-8951574.jpeg?auto=compress&cs=tinysrgb&w=1600',
+    image: 'https://images.pexels.com/photos/9880858/pexels-photo-9880858.jpeg?auto=compress&cs=tinysrgb&w=1600',
     badge: 'Modest Luxury Collection',
     title: 'Elegance in every',
     highlight: 'thread',
@@ -95,7 +95,7 @@ export function HeroSlider() {
             <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/30" />
             <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
 
-            <div className="relative mx-auto flex h-full max-w-[1600px] items-center px-4 lg:px-8">
+            <div className="relative mx-auto flex h-full max-w-[1600px] items-center px-14 sm:px-16 lg:px-20">
               <div className="max-w-xl animate-fade-up" key={`content-${current}-${i}`}>
                 <div className={cn('inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-4 py-1.5 text-xs font-medium text-gold', i !== current && 'opacity-0')}>
                   <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse" />

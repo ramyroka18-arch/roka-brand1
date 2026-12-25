@@ -28,7 +28,7 @@ const promos: PromoCard[] = [
   {
     title: 'Modest Luxury',
     description: 'Premium abayas, hijabs, and khimar — elegance in every thread.',
-    image: 'https://images.pexels.com/photos/8951574/pexels-photo-8951574.jpeg?auto=compress&cs=tinysrgb&w=800',
+    image: 'https://images.pexels.com/photos/9880858/pexels-photo-9880858.jpeg?auto=compress&cs=tinysrgb&w=800',
     href: '/categories/abayas',
     cta: 'Shop Modest Wear',
   },
